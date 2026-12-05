@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TargetStatus {
+  ACHIEVED
+  BELOW_TARGET
+  BREAK_EVEN
+  LOSS
+}
+
+model User {
+  id              String             @id @default(cuid())
+  name            String?
+  email           String             @unique
+  passwordHash    String
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  settings        AccountSettings?
+  tradingDays     TradingDay[]
+  adjustments     BalanceAdjustment[]
+
+  @@index([createdAt])
+}
+
+model TradingDay {
+  id              String       @id @default(cuid())
+  userId          String
+  tradingDate     DateTime     @db.Date
+  openingBalance  Decimal      @db.Decimal(19, 4)
+  totalProfit     Decimal      @db.Decimal(19, 4)
+  totalLoss       Decimal      @db.Decimal(19, 4)
+  netPL           Decimal      @db.Decimal(19, 4)
+  finalBalance    Decimal      @db.Decimal(19, 4)
+  dailyTarget     Decimal      @db.Decimal(19, 4)
+  targetStatus    TargetStatus
+  numberOfTrades  Int          @default(0)
+  notes           String       @default("")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tradingDate])
+  @@index([userId, tradingDate(sort: Desc)])
+}
+
+model AccountSettings {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  startingBalance Decimal  @default(0) @db.Decimal(19, 4)
+  dailyTarget     Decimal  @default(50) @db.Decimal(19, 4)
+  currency        String   @default("USD") @db.VarChar(3)
+  timezone        String   @default("UTC")
+  dateFormat      String   @default("MMM d, yyyy")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BalanceAdjustment {
+  id             String   @id @default(cuid())
+  userId         String
+  adjustmentDate DateTime @db.Date
+  amount         Decimal  @db.Decimal(19, 4)
+  description    String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, adjustmentDate])
+}

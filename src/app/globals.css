@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #0b1013;
+  --surface: #11191d;
+  --surface-raised: #172126;
+  --border: #26343a;
+  --muted: #829197;
+  --foreground: #e7eeee;
+  --green: #63d7a2;
+  --red: #ff7774;
+  --blue: #62a9ff;
 }
 
 @theme inline {
@@ -12,15 +20,30 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--background); }
 body {
-  background: var(--background);
+  min-height: 100vh;
+  margin: 0;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  background-image: linear-gradient(rgba(120, 151, 155, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 151, 155, .025) 1px, transparent 1px);
+  background-size: 34px 34px;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+::selection { color: #07120f; background: #63d7a2; }
+
+.surface { border: 1px solid var(--border); background: rgba(17, 25, 29, .92); }
+.surface-raised { border: 1px solid #2b3a40; background: var(--surface-raised); }
+.muted { color: var(--muted); }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.blue { color: var(--blue); }
+.focus-ring:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter .35s ease-out both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 }
