@@ -1,4 +1,4 @@
-import { Prisma, TargetStatus as PrismaTargetStatus } from "@prisma/client";
+import { Prisma, PrismaClient,TargetStatus as PrismaTargetStatus } from "@prisma/client";
 import Decimal from "decimal.js";
 import { calculateTradingDay, recalculateSequentialBalances, suggestOpeningBalance } from "@/lib/calculations";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +27,7 @@ async function recalculateUserBalances(tx: Prisma.TransactionClient, userId: str
       totalLoss: day.totalLoss.toString(),
       dailyTarget: day.dailyTarget.toString(),
     })),
-    adjustments.map((adjustment) => ({
+    adjustments.map((adjustment: Prisma.BalanceAdjustmentGetPayload<{}>) => ({
       adjustmentDate: dateKey(adjustment.adjustmentDate),
       amount: adjustment.amount.toString(),
     })),
@@ -78,7 +78,7 @@ export async function getTradingDay(userId: string, id: string) {
 
 export async function createTradingDay(userId: string, input: TradingDayInput) {
   const date = toDateOnly(input.tradingDate);
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const [settings, prior, adjustments] = await Promise.all([
       tx.accountSettings.findUniqueOrThrow({ where: { userId } }),
       tx.tradingDay.findFirst({ where: { userId, tradingDate: { lt: date } }, orderBy: { tradingDate: "desc" } }),
@@ -125,7 +125,7 @@ export async function createTradingDay(userId: string, input: TradingDayInput) {
 
 export async function updateTradingDay(userId: string, id: string, input: TradingDayInput) {
   const date = toDateOnly(input.tradingDate);
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const existing = await tx.tradingDay.findFirstOrThrow({ where: { id, userId } });
     const [settings, prior, adjustments] = await Promise.all([
       tx.accountSettings.findUniqueOrThrow({ where: { userId } }),
@@ -146,7 +146,11 @@ export async function updateTradingDay(userId: string, id: string, input: Tradin
           })),
         )
       : new Decimal(settings.startingBalance.toString()).plus(
-          adjustments.reduce((sum, adjustment) => sum.plus(adjustment.amount.toString()), new Decimal(0)),
+          adjustments.reduce(
+  (sum: Decimal, adjustment: Prisma.BalanceAdjustmentGetPayload<{}>) =>
+    sum.plus(adjustment.amount.toString()),
+  new Decimal(0)
+),
         );
     const openingBalance = new Decimal(input.openingBalance);
     const openingAdjustment = openingBalance.minus(suggestedOpening);
@@ -176,7 +180,7 @@ export async function updateTradingDay(userId: string, id: string, input: Tradin
 }
 
 export async function deleteTradingDay(userId: string, id: string) {
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const deleted = await tx.tradingDay.deleteMany({ where: { id, userId } });
     if (deleted.count === 0) return false;
     await recalculateUserBalances(tx, userId);
@@ -189,7 +193,7 @@ export async function createBalanceAdjustment(userId: string, input: {
   amount: number;
   description: string;
 }) {
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const adjustmentDate = toDateOnly(input.adjustmentDate);
     const adjustment = await tx.balanceAdjustment.create({
       data: {
