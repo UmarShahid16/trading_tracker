@@ -18,6 +18,7 @@ export type TradingDayResult = {
 
 export type RecalculationDay = TradingDayInput & {
   id: string;
+  openingAdjustment?: Decimal.Value;
 };
 
 export type BalanceAdjustmentInput = {
@@ -67,7 +68,12 @@ export function recalculateSequentialBalances(
   for (const day of sortedDays) {
     const previousDay = recalculated.at(-1);
     const openingBalance = previousDay
-      ? suggestOpeningBalance(previousDay.finalBalance, previousDay.tradingDate, day.tradingDate, adjustments)
+      ? suggestOpeningBalance(
+        previousDay.finalBalance,
+        previousDay.tradingDate,
+        day.tradingDate,
+        adjustments,
+      ).plus(day.openingAdjustment ?? 0)
       : new Decimal(day.openingBalance);
     const result = calculateTradingDay({ ...day, openingBalance });
     recalculated.push({ ...day, openingBalance, ...result });

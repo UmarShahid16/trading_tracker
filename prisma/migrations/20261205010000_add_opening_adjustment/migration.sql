@@ -1,0 +1,2 @@
+ALTER TABLE "TradingDay"
+ADD COLUMN "openingAdjustment" DECIMAL(19,4) NOT NULL DEFAULT 0;

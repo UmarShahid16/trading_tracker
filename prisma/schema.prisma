@@ -33,6 +33,7 @@ model TradingDay {
   userId          String
   tradingDate     DateTime     @db.Date
   openingBalance  Decimal      @db.Decimal(19, 4)
+  openingAdjustment Decimal    @default(0) @db.Decimal(19, 4)
   totalProfit     Decimal      @db.Decimal(19, 4)
   totalLoss       Decimal      @db.Decimal(19, 4)
   netPL           Decimal      @db.Decimal(19, 4)

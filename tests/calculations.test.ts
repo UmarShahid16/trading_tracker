@@ -47,6 +47,15 @@ test("recalculates later records after an older day changes", () => {
   assert.equal(days[1].finalBalance.toFixed(2), "610.00");
 });
 
+test("preserves a manually adjusted opening balance during later recalculation", () => {
+  const days = recalculateSequentialBalances([
+    { id: "first", tradingDate: "2026-12-01", openingBalance: "500", totalProfit: "100", totalLoss: "20", dailyTarget: "50" },
+    { id: "second", tradingDate: "2026-12-03", openingBalance: "700", openingAdjustment: "120", totalProfit: "40", totalLoss: "10", dailyTarget: "50" },
+  ], []);
+  assert.equal(days[1].openingBalance.toFixed(2), "700.00");
+  assert.equal(days[1].finalBalance.toFixed(2), "730.00");
+});
+
 test("rejects negative entry values and impossible calendar dates", () => {
   const valid = { tradingDate: "2026-12-01", openingBalance: 500, totalProfit: 10, totalLoss: 5, numberOfTrades: 1, notes: "" };
   assert.equal(tradingDaySchema.safeParse({ ...valid, tradingDate: "2026-02-30" }).success, false);

@@ -38,7 +38,8 @@ export async function DELETE(_request: NextRequest, { params }: RouteContext) {
   if (!userId) return errorResponse("Sign in to delete this trading record.", 401);
   const { id } = await params;
   try {
-    await deleteTradingDay(userId, id);
+    const deleted = await deleteTradingDay(userId, id);
+    if (!deleted) return errorResponse("Trading record not found.", 404);
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2025") {
